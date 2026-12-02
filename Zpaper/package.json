@@ -1,0 +1,64 @@
+{
+  "name": "@local/dsh-zotero-reader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read a local Zotero library inside DSH: PDF reader, highlights, translation, notes, AI paper/algorithm analysis with flowcharts, background research, citation summaries and an archive.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./assets/*": "./assets/*"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "locale/*.json",
+    "assets/*",
+    "src/host/*.js",
+    "src/client/*.js",
+    "src/client/*.jsx",
+    "tools/*.mjs",
+    "tools/build.ps1"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "verify": "node tools/verify-package.mjs",
+    "graph": "node tools/graph.mjs",
+    "test": "node tools/test-entry-placement.mjs && node tools/test-annotations-unit.mjs && node tools/test-flowchart.mjs && node tools/test-archive.mjs && node tools/test-glossary.mjs && node tools/test-selection-dismiss.mjs && node tools/test-chrome-budget.mjs && node tools/run-dom-tests.mjs",
+    "test:integration": "node tools/test-host.mjs && node tools/test-analysis.mjs && node tools/test-algorithm-task.mjs && node tools/test-annotation-geometry.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session"
+      ]
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "jsdom": "^25.0.1",
+    "pdfjs-dist": "^5.4.394",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

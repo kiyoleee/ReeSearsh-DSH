@@ -1,0 +1,24 @@
+# Build output
+.build/
+dist/
+client.js.map
+
+# Installed dependencies
+node_modules/
+
+# Local package cache and reference copies
+.npm-cache/
+.dsh-ref/
+
+# Files created while running tests
+.tmp-*/
+.tmp-analysis-state/
+.tmp-algo-*/
+.tmp-glossary-*/
+.tmp-bad-*/
+.tmp-host-state/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.log

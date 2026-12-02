@@ -1,0 +1,7 @@
+- insert:
+    - id: zotero-reader
+      name: '@local/dsh-zotero-reader'
+      config:
+        apiBase: http://127.0.0.1:23119
+        maxPaperChars: 60000
+        requestTimeoutMs: 15000
