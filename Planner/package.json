@@ -1,0 +1,56 @@
+{
+  "name": "@local/dsh-planner",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Planbook: a calendar-first personal research and task workbench for DSH — today view, month/week/day calendar, recurring plans, one-off tasks, per-occurrence status and notes, research topics with Markdown progress in folders you choose, hand-written daily logs, and weekly/monthly reviews built from recorded facts.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "locale/*.json",
+    "src/host/*.js",
+    "docs/*.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node test/host.test.mjs && node tools/dom-test.mjs",
+    "check": "node tools/check-client.mjs && node tools/verify-package.mjs",
+    "health": "node tools/health-check.mjs",
+    "preview": "node tools/preview-render.mjs",
+    "install-profile": "node tools/install-profile.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "jsdom": "^25.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

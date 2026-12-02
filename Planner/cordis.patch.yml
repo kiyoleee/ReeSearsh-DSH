@@ -1,0 +1,8 @@
+# Planbook bundle patch: one Host row. The browser half registers itself through
+# package.json's `dsh.client` section.
+- insert:
+    - id: planner
+      name: '@local/dsh-planner'
+      config:
+        weekStartsOn: 1
+        maxOutputTokens: 3200
