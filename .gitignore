@@ -1,0 +1,24 @@
+# 依赖与构建产物
+**/node_modules/
+**/.npm-cache/
+**/.build/
+**/dist/
+**/client.js.map
+
+# 本地测试/运行时状态（含个人数据，绝不入库）
+**/.tmp-*/
+**/.dsh-ref/
+**/state.json
+**/*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 与这两个插件无关的本地草稿
+TraAudit/
+_audit*/
+_ref/
+t_*.txt
