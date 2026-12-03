@@ -1,4 +1,4 @@
-# Planner (Planbook) architecture contract — v2
+﻿# Planner (Planbook) architecture contract — v2
 
 Read this before editing anything under `src/`. It is the single source of truth for
 the data model, HTTP API, client module layout, CSS classes and i18n keys.
@@ -117,6 +117,20 @@ applies inside each section; the calendar day panel and month cells are a single
 follow the order directly. The tasks table sorts by date first, then uses the same priority
 rule inside a date. Tests: `a day is ordered P1 → P2 → P3…` (host) and
 `each day section is ordered P1 → P2 → P3` (DOM).
+
+### Editing forms seed from the right source
+
+- A one-off task is edited from the stored task record (TaskForm seeds every field, including
+  description and 
+ote).
+- A recurring **occurrence** is edited with scope: 'instance'; RoutineForm therefore seeds
+  the editable fields from the *occurrence item* (	itle, description, 
+ote, 	ime,
+  duration, priority, topic), not from the rule — the rule's own note lives in
+  planNote and would otherwise overwrite the day's note on save. Switching the scope
+  back to future/all re-seeds from the rule.
+- Instance updates are patch-based: #applyInstanceFields only writes keys that are present,
+  so omitting a field preserves it.
 
 ### Status semantics
 

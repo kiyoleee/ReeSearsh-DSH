@@ -74,9 +74,9 @@ const routine = store.addRoutine({
   durationMinutes: 45,
   priority: 2,
 });
-store.addTask({ title: '整理实验数据', date: '2026-12-02', topicId: topic.id, priority: 3, durationMinutes: 60 });
+store.addTask({ title: '整理实验数据', date: '2026-12-02', topicId: topic.id, priority: 3, durationMinutes: 60, description: '补充对照组数据' });
 store.setOccurrence({ routineId: routine.id, date: '2026-11-30', status: 'todo' });
-store.setOccurrence({ routineId: routine.id, date: '2026-12-01', status: 'doing', note: '读到第三章' });
+store.setOccurrence({ routineId: routine.id, date: '2026-12-01', status: 'doing', note: '读到第三章', description: '第三章的对照实验' });
 store.setDaily('2026-12-01', {
   done: '完成检索基线的对照实验，复盘了失败样本。',
   problems: '长尾类目召回偏低。',
@@ -216,6 +216,102 @@ check('the daily-log entry point exists and is honest about manual logs', () => 
   assert.match(text(), /今日日报/);
   assert.match(text(), /日报必须由你手动填写/);
   assert.ok(findButton('写今天的日报'));
+});
+
+// ------------------------------------- editing keeps the saved note/description
+
+let editKeepError = null;
+let editKeepFacts = null;
+try {
+  const taskRow = [...container.querySelectorAll('.pb-task')].find((node) =>
+    node.textContent.includes('整理实验数据'),
+  );
+  assert.ok(taskRow, 'task row');
+  const editButton = [...taskRow.querySelectorAll('button')].find(
+    (node) => node.getAttribute('aria-label') === '编辑',
+  );
+  assert.ok(editButton, 'task edit button');
+  await clickNode(editButton);
+  const modal = container.querySelector('.pb-modal');
+  assert.ok(modal, 'task modal opened');
+  const areas = [...modal.querySelectorAll('textarea')];
+  assert.equal(areas.length, 2, 'description + note fields');
+  const prefilled = { description: areas[0].value, note: areas[1].value };
+  await act(async () => setControlValue(areas[1], '已补两组对照'));
+  const saveButton = [...modal.querySelectorAll('button')].find((node) => node.textContent.trim() === '保存');
+  assert.ok(saveButton, 'modal save button');
+  await clickNode(saveButton);
+  for (let index = 0; index < 25; index += 1) {
+    const current = store.state.tasks.find((entry) => entry.title === '整理实验数据');
+    if (current?.note === '已补两组对照') break;
+    await settle();
+  }
+  const saved = store.state.tasks.find((entry) => entry.title === '整理实验数据');
+  editKeepFacts = {
+    prefilledDescription: prefilled.description,
+    prefilledNote: prefilled.note,
+    note: saved?.note,
+    description: saved?.description,
+  };
+} catch (error) {
+  editKeepError = error;
+}
+
+check('the task modal pre-fills the description and saves the note', () => {
+  if (editKeepError) throw editKeepError;
+  assert.equal(editKeepFacts.prefilledDescription, '补充对照组数据');
+  assert.equal(editKeepFacts.prefilledNote, '');
+  assert.equal(editKeepFacts.note, '已补两组对照');
+  assert.equal(editKeepFacts.description, '补充对照组数据', 'description survives the edit');
+});
+
+let occurrenceError = null;
+let occurrenceFacts = null;
+try {
+  // Go to 2026-12-01 through the date field (labels differ per page).
+  const dayInput = container.querySelector('.pb-day-nav input[type="date"]');
+  assert.ok(dayInput, 'today date field');
+  await act(async () => setControlValue(dayInput, '2026-12-01'));
+  for (let index = 0; index < 12; index += 1) await settle();
+  const routineRow = [...container.querySelectorAll('.pb-task')].find((node) =>
+    node.textContent.includes('读文献'),
+  );
+  assert.ok(routineRow, 'routine occurrence row');
+  const editRoutine = [...routineRow.querySelectorAll('button')].find(
+    (node) => node.getAttribute('aria-label') === '编辑',
+  );
+  assert.ok(editRoutine, 'routine edit button');
+  await clickNode(editRoutine);
+  const modal = container.querySelector('.pb-modal');
+  assert.ok(modal, 'routine modal opened');
+  const values = [...modal.querySelectorAll('textarea')].map((node) => node.value);
+  const before = {
+    note: values.includes('读到第三章'),
+    description: values.includes('第三章的对照实验'),
+    modalText: modal.textContent.replace(/\s+/g, ' '),
+  };
+  const saveButton = [...modal.querySelectorAll('button')].find((node) => node.textContent.trim() === '保存');
+  await clickNode(saveButton);
+  for (let index = 0; index < 25; index += 1) {
+    const record = store.state.instances[`${routine.id}@2026-12-01`];
+    if (record && record.note === '读到第三章' && record.description === '第三章的对照实验') break;
+    await settle();
+  }
+  const record = store.state.instances[`${routine.id}@2026-12-01`];
+  occurrenceFacts = { ...before, savedNote: record?.note, savedDescription: record?.description };
+  await act(async () => setControlValue(dayInput, '2026-12-02'));
+  for (let index = 0; index < 12; index += 1) await settle();
+} catch (error) {
+  occurrenceError = error;
+}
+
+check('editing one occurrence shows and keeps that day’s note and description', () => {
+  if (occurrenceError) throw occurrenceError;
+  assert.equal(occurrenceFacts.note, true, 'occurrence note is pre-filled');
+  assert.equal(occurrenceFacts.description, true, 'occurrence description is pre-filled');
+  assert.match(occurrenceFacts.modalText, /本次备注/, 'the instance note is labelled as this occurrence’s');
+  assert.equal(occurrenceFacts.savedNote, '读到第三章');
+  assert.equal(occurrenceFacts.savedDescription, '第三章的对照实验');
 });
 
 // ---------------------------------------------------------- interactions

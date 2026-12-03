@@ -472,6 +472,37 @@ test('agenda merges tasks and rules with status, overdue and topic data', () => 
   assert.equal(stats.byDay.length, 4);
 });
 
+test('editing one occurrence only touches the fields it sends', () => {
+  const store = freshStore();
+  const { routine } = seed(store);
+  store.setOccurrence({
+    routineId: routine.id,
+    date: '2026-01-05',
+    status: 'doing',
+    note: '读到第三章',
+    description: '第三章的对照实验',
+  });
+
+  const result = store.updateRoutine(routine.id, {
+    scope: 'instance',
+    date: '2026-01-05',
+    time: '20:00',
+    note: '读到第三章',
+  });
+  assert.equal(result.instance.note, '读到第三章');
+  assert.equal(result.instance.description, '第三章的对照实验', 'description is preserved');
+  assert.equal(result.instance.time, '20:00');
+
+  // A partial patch keeps the stored note and description too.
+  store.updateRoutine(routine.id, { scope: 'instance', date: '2026-01-05', title: '读文献（重读）' });
+  const occurrence = expandDay(store.state, '2026-01-05', undefined, '2026-01-08').find(
+    (item) => item.kind === 'routine',
+  );
+  assert.equal(occurrence.title, '读文献（重读）');
+  assert.equal(occurrence.note, '读到第三章');
+  assert.equal(occurrence.description, '第三章的对照实验');
+});
+
 test('a day is ordered P1 → P2 → P3, then by time, unprioritised last', () => {
   const store = freshStore();
   store.addTask({ title: 'P3 上午', date: '2026-02-02', time: '09:00', priority: 3 });

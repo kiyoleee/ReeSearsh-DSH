@@ -1,4 +1,4 @@
-﻿/** Planbook shell: rail navigation, focus topics, page routing, actions and modals. */
+/** Planbook shell: rail navigation, focus topics, page routing, actions and modals. */
 import { createElement as h, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.js';
 import { FolderPicker } from './components/folderpicker.jsx';
@@ -125,7 +125,8 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
 
   const openTask = useCallback((task, date) => openModal({ type: 'task', task, date }), [openModal]);
   const openRoutine = useCallback(
-    (routine, date, initialScope) => openModal({ type: 'routine', routine, date, initialScope }),
+    (routine, date, initialScope, occurrence) =>
+      openModal({ type: 'routine', routine, date, initialScope, occurrence }),
     [openModal],
   );
 
@@ -209,7 +210,7 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
         openTask(task ?? null, item.date);
       } else {
         const routine = state?.routines.find((entry) => entry.id === item.routineId);
-        if (routine) openRoutine(routine, item.date, 'instance');
+        if (routine) openRoutine(routine, item.date, 'instance', item);
       }
     },
     [openRoutine, openTask, state],
@@ -509,6 +510,7 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
           locale,
           scopeDate: modal.date ?? data?.today,
           initialScope: modal.initialScope,
+          occurrence: modal.occurrence,
           onSave: saveRoutine,
           onClose: closeModal,
         }),

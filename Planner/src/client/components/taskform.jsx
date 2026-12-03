@@ -1,5 +1,5 @@
 /** Task and recurring-plan forms (rendered inside a modal by the shell). */
-import { createElement as h, useState } from 'react';
+import { createElement as h, useEffect, useRef, useState } from 'react';
 import { IconWarning } from '../icons.jsx';
 import { Btn, Field, Seg, Select, TextArea, TextInput } from '../ui.jsx';
 import { TopicSelect } from './topicpicker.jsx';
@@ -33,6 +33,7 @@ export function TaskForm({ task, defaultDate, topics, t, onSave, onClose }) {
   const [priority, setPriority] = useState(String(task?.priority ?? 0));
   const [status, setStatus] = useState(task?.status ?? 'todo');
   const [description, setDescription] = useState(task?.description ?? '');
+  const [note, setNote] = useState(task?.note ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -54,6 +55,7 @@ export function TaskForm({ task, defaultDate, topics, t, onSave, onClose }) {
         priority: Number(priority),
         status,
         description: description.trim(),
+        note: note.trim(),
       });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
@@ -111,6 +113,12 @@ export function TaskForm({ task, defaultDate, topics, t, onSave, onClose }) {
       placeholder: t('common.optional'),
       onChange: (event) => setDescription(event.target.value),
     })),
+    h(Field, { label: t('task.note') }, h(TextArea, {
+      value: note,
+      rows: 2,
+      placeholder: t('task.notePlaceholder'),
+      onChange: (event) => setNote(event.target.value),
+    })),
     h(
       'div',
       { className: 'pb-modal-actions' },
@@ -122,15 +130,19 @@ export function TaskForm({ task, defaultDate, topics, t, onSave, onClose }) {
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
-export function RoutineForm({ routine, defaultDate, defaultTopicId, topics, t, locale, scopeDate, initialScope, onSave, onClose }) {
+export function RoutineForm({ routine, defaultDate, defaultTopicId, topics, t, locale, scopeDate, initialScope, occurrence, onSave, onClose }) {
   const editing = Boolean(routine);
-  const [title, setTitle] = useState(routine?.title ?? '');
-  const [topicId, setTopicId] = useState(routine?.topicId ?? defaultTopicId ?? '');
-  const [description, setDescription] = useState(routine?.description ?? '');
-  const [note, setNote] = useState(routine?.note ?? '');
-  const [time, setTime] = useState(routine?.time ?? '');
-  const [duration, setDuration] = useState(routine?.durationMinutes ?? '');
-  const [priority, setPriority] = useState(String(routine?.priority ?? 0));
+  // Editing one occurrence starts from that occurrence's own values (record
+  // overrides merged with the rule), not from the rule: otherwise saving would
+  // overwrite the occurrence's note/description with the plan's.
+  const editingOccurrence = editing && initialScope === 'instance' && occurrence ? occurrence : null;
+  const [title, setTitle] = useState(editingOccurrence?.title ?? routine?.title ?? '');
+  const [topicId, setTopicId] = useState(editingOccurrence?.topicId ?? routine?.topicId ?? defaultTopicId ?? '');
+  const [description, setDescription] = useState(editingOccurrence?.description ?? routine?.description ?? '');
+  const [note, setNote] = useState(editingOccurrence?.note ?? routine?.note ?? '');
+  const [time, setTime] = useState(editingOccurrence?.time ?? routine?.time ?? '');
+  const [duration, setDuration] = useState(editingOccurrence?.durationMinutes ?? routine?.durationMinutes ?? '');
+  const [priority, setPriority] = useState(String(editingOccurrence?.priority ?? routine?.priority ?? 0));
   const [kind, setKind] = useState(routine?.recurrence?.kind ?? 'daily');
   const [weekdays, setWeekdays] = useState(routine?.recurrence?.weekdays ?? [1]);
   const [dayOfMonth, setDayOfMonth] = useState(routine?.recurrence?.dayOfMonth ?? 1);
@@ -143,6 +155,23 @@ export function RoutineForm({ routine, defaultDate, defaultTopicId, topics, t, l
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const instanceOnly = editing && scope === 'instance';
+  const previousScope = useRef(scope);
+
+  // Switching between "this occurrence" and the rule re-seeds the editable
+  // fields from the matching source, so the form always shows what it edits.
+  useEffect(() => {
+    if (previousScope.current === scope) return;
+    previousScope.current = scope;
+    const source = scope === 'instance' && occurrence ? occurrence : routine;
+    if (!source) return;
+    setTitle(source.title ?? '');
+    setDescription(source.description ?? '');
+    setNote(source.note ?? '');
+    setTime(source.time ?? '');
+    setDuration(source.durationMinutes ?? '');
+    setPriority(String(source.priority ?? 0));
+    setTopicId(source.topicId ?? '');
+  }, [scope, occurrence, routine]);
 
   const toggleWeekday = (day) => {
     setWeekdays((current) => (current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort()));
@@ -311,7 +340,7 @@ export function RoutineForm({ routine, defaultDate, defaultTopicId, topics, t, l
           h('div', { className: 'pb-hint' }, t('routine.scopeHint')),
         )
       : null,
-    h(Field, { label: t('routine.note') }, h(TextArea, {
+    h(Field, { label: instanceOnly ? t('routine.noteInstance') : t('routine.note') }, h(TextArea, {
       value: note,
       rows: 2,
       placeholder: t('routine.notePlaceholder'),
