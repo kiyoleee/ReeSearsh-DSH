@@ -53,6 +53,12 @@ function messageOf(failure) {
   return failure instanceof Error ? failure.message : String(failure);
 }
 
+/** P1 → P2 → P3 → unprioritised (9), matching the host's day ordering. */
+function priorityRank(priority) {
+  const value = Number(priority) || 0;
+  return value >= 1 && value <= 3 ? value : 9;
+}
+
 function firstLine(text) {
   return String(text ?? '').split('\n')[0].slice(0, 96);
 }
@@ -184,6 +190,10 @@ export function TasksPage({ state, settings, today, locale, t, actions, revision
     });
     return items.sort((a, b) => {
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      // Within a day: P1 → P2 → P3 → unprioritised, then by time.
+      const ap = priorityRank(a.priority);
+      const bp = priorityRank(b.priority);
+      if (ap !== bp) return ap - bp;
       const at = a.time ?? '99:99';
       const bt = b.time ?? '99:99';
       if (at !== bt) return at < bt ? -1 : 1;

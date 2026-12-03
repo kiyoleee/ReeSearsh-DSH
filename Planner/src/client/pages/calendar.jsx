@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Calendar page: the month/week/day planning surface.
  * Renders the real calendar, a selected-day panel with quick add, per-day
  * TaskItems and the daily-log entry, plus a local routine manager.
@@ -558,7 +558,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
                     h('span', null, String(selectedRoutines.length)),
                   ),
                   selectedRoutines.map((item) =>
-                    h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions }),
+                    h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions, showKind: true }),
                   ),
                 )
               : null,
@@ -573,7 +573,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
                     h('span', null, String(selectedTasks.length)),
                   ),
                   selectedTasks.map((item) =>
-                    h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions }),
+                    h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions, showKind: true }),
                   ),
                 )
               : null,
@@ -721,7 +721,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
             'div',
             { className: 'pb-cal-list' },
             dayItems.map((item) =>
-              h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions }),
+              h(TaskItem, { key: item.key, item, topics, settings, t, locale, actions, showKind: true }),
             ),
           ),
     ),

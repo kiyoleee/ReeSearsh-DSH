@@ -108,6 +108,16 @@ migrated on load (see `store.js#migrate`).
 }
 ```
 
+### Day ordering
+
+`expandDay` (and every view built on it — calendar cells, the day panel, reports) orders a
+day as **P1 → P2 → P3 → unprioritised**, then by time, then routines before one-offs, then
+title. The Today page keeps its two sections (常规计划实例 / 单日临时任务), so the P order
+applies inside each section; the calendar day panel and month cells are a single list and
+follow the order directly. The tasks table sorts by date first, then uses the same priority
+rule inside a date. Tests: `a day is ordered P1 → P2 → P3…` (host) and
+`each day section is ordered P1 → P2 → P3` (DOM).
+
 ### Status semantics
 
 | key | 中文 | meaning |

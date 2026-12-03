@@ -1,4 +1,4 @@
-/** Today page dictionary. */
+﻿/** Today page dictionary. */
 export const zh = {
   'today.greetingMorning': '早上好',
   'today.greetingAfternoon': '下午好',
@@ -13,7 +13,7 @@ export const zh = {
   'today.stat.missed': '未完成 / 逾期',
   'today.stat.rate': '完成率',
   'today.tasksTitle': '今日任务',
-  'today.tasksHint': '任务状态与备注直接在这里修改，立即保存。',
+  'today.tasksHint': '按 P1 → P2 → P3 排序；状态与备注直接在这里修改，立即保存。',
   'today.quickAddPlaceholder': '快速添加临时任务，回车保存',
   'today.emptyHint': '还没有安排。可以先添加一个临时任务，或去日历查看常规计划。',
   'today.groupRoutines': '常规计划实例',
@@ -59,7 +59,7 @@ export const en = {
   'today.stat.missed': 'Unfinished / overdue',
   'today.stat.rate': 'Completion',
   'today.tasksTitle': "Today's tasks",
-  'today.tasksHint': 'Change status and notes right here; they save immediately.',
+  'today.tasksHint': 'Ordered P1 → P2 → P3; change status and notes right here — they save immediately.',
   'today.quickAddPlaceholder': 'Quick-add a one-off task, press Enter',
   'today.emptyHint': 'Nothing planned yet. Add a one-off task, or check recurring plans in the calendar.',
   'today.groupRoutines': 'Recurring plan occurrences',

@@ -11,6 +11,20 @@ import { JSDOM } from 'jsdom';
 import { PlannerStore } from '../../src/host/store.js';
 import { registerRoutes } from '../../src/host/routes.js';
 
+// Freeze the clock so the fixture dates below (2026-12-01/02) keep meaning
+// "yesterday/today" no matter when the suite runs.
+const FIXED_NOW = new Date('2026-12-02T09:00:00+08:00');
+const RealDate = Date;
+class FrozenDate extends RealDate {
+  constructor(...args) {
+    super(...(args.length === 0 ? [FIXED_NOW.getTime()] : args));
+  }
+  static now() {
+    return FIXED_NOW.getTime();
+  }
+}
+globalThis.Date = FrozenDate;
+
 const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
   url: 'http://localhost/',
   pretendToBeVisual: true,
@@ -181,9 +195,21 @@ check('the “still open” list carries earlier unfinished work', () => {
   assert.ok(overdueRows[0].textContent.includes('读文献'));
 });
 
-check('recurring occurrences and one-off tasks are grouped apart', () => {
+check('each day section is ordered P1 → P2 → P3', () => {
+  const groups = [...container.querySelectorAll('.pb-tasklist .pb-taskgroup')];
+  assert.ok(groups.length >= 1, 'day sections rendered');
   assert.match(text(), /常规计划实例/);
   assert.match(text(), /单日临时任务/);
+  for (const group of groups) {
+    const rows = [...group.querySelectorAll('.pb-task')];
+    const ranks = rows.map((row) => {
+      const mark = row.querySelector('.pb-prio');
+      return mark ? Number(mark.textContent.replace('P', '')) || 9 : 9;
+    });
+    for (let index = 1; index < ranks.length; index += 1) {
+      assert.ok(ranks[index - 1] <= ranks[index], `P order broken in a section: ${ranks.join(',')}`);
+    }
+  }
 });
 
 check('the daily-log entry point exists and is honest about manual logs', () => {

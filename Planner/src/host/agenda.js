@@ -113,11 +113,18 @@ export function expandDay(state, iso, topics = topicMap(state), today = null, ta
     );
   }
 
+  // Plan order: P1 → P2 → P3 → unprioritised, then by time, then routines first.
+  const rank = (priority) => {
+    const value = Number(priority) || 0;
+    return value >= 1 && value <= 3 ? value : 9;
+  };
   items.sort((a, b) => {
+    const ap = rank(a.priority);
+    const bp = rank(b.priority);
+    if (ap !== bp) return ap - bp;
     const at = a.time ?? '99:99';
     const bt = b.time ?? '99:99';
     if (at !== bt) return at < bt ? -1 : 1;
-    if (a.priority !== b.priority) return b.priority - a.priority;
     if (a.kind !== b.kind) return a.kind === 'routine' ? -1 : 1;
     return a.title.localeCompare(b.title, 'zh');
   });

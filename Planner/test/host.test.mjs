@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Host-half tests: recurrence math, durable store semantics, plan/execution
  * separation, deterministic reviews, Markdown safety, backup and route wiring.
  *
@@ -470,6 +470,25 @@ test('agenda merges tasks and rules with status, overdue and topic data', () => 
   assert.equal(stats.rate, 25);
   assert.equal(stats.byTopic[0].name, '论文 A');
   assert.equal(stats.byDay.length, 4);
+});
+
+test('a day is ordered P1 → P2 → P3, then by time, unprioritised last', () => {
+  const store = freshStore();
+  store.addTask({ title: 'P3 上午', date: '2026-02-02', time: '09:00', priority: 3 });
+  store.addTask({ title: 'P1 下午', date: '2026-02-02', time: '16:00', priority: 1 });
+  store.addTask({ title: '无优先级 最早', date: '2026-02-02', time: '07:30', priority: 0 });
+  store.addTask({ title: 'P2 中午', date: '2026-02-02', time: '12:00', priority: 2 });
+  store.addTask({ title: '无优先级 次早', date: '2026-02-02', time: '08:00' });
+
+  const items = expandDay(store.state, '2026-02-02', undefined, '2026-02-02');
+  assert.deepEqual(
+    items.map((item) => item.title),
+    ['P1 下午', 'P2 中午', 'P3 上午', '无优先级 最早', '无优先级 次早'],
+  );
+
+  // The same order feeds every view that renders a day (calendar, reports).
+  const days = expandRange(store.state, '2026-02-02', '2026-02-02', { today: '2026-02-02' });
+  assert.deepEqual(days[0].items.map((item) => item.priority), [1, 2, 3, 0, 0]);
 });
 
 test('focus topics keep their order and weekly progress', () => {

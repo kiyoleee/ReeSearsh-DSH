@@ -1,4 +1,4 @@
-﻿/** Today / workbench: the day's plan, quick capture, focus topics and the daily-log entry. */
+/** Today / workbench: the day's plan, quick capture, focus topics and the daily-log entry. */
 import { createElement as h, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { TaskItem } from '../components/taskitem.jsx';

@@ -38,7 +38,7 @@ function metaBits(item, settings, t) {
   return bits;
 }
 
-export function TaskItem({ item, topics, settings, t, locale, actions, showDate }) {
+export function TaskItem({ item, topics, settings, t, locale, actions, showDate, showKind }) {
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState(item.note ?? '');
   const [deferOpen, setDeferOpen] = useState(false);
@@ -69,6 +69,13 @@ export function TaskItem({ item, topics, settings, t, locale, actions, showDate 
       h(
         'div',
         { className: 'pb-task-meta' },
+        showKind
+          ? h(
+              'span',
+              { className: `pb-kind${item.kind === 'routine' ? ' routine' : ''}` },
+              item.kind === 'routine' ? t('task.kindRoutine') : t('task.kindTask'),
+            )
+          : null,
         showDate ? h('span', { className: 'pb-meta-item' }, item.date) : null,
         ...metaBits(item, settings, t),
         topic

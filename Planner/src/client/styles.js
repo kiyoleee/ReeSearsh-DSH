@@ -1,4 +1,4 @@
-/** Planbook stylesheet: host theme tokens for surfaces, a violet accent for emphasis. */
+﻿/** Planbook stylesheet: host theme tokens for surfaces, a violet accent for emphasis. */
 import * as calendarCss from './pages/calendar.css.js';
 import * as dailyCss from './pages/daily.css.js';
 import * as plansCss from './pages/plans.css.js';
@@ -142,6 +142,8 @@ const BASE = `
 .pb-prio.p1{background:var(--pb-coral-soft);color:var(--pb-coral)}
 .pb-prio.p2{background:var(--pb-amber-soft);color:var(--pb-amber)}
 .pb-prio.p3{background:var(--pb-accent-soft);color:var(--pb-accent-ink)}
+.pb-kind{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;background:var(--dsw-alias-bg-layer-2);color:var(--pb-text3);white-space:nowrap}
+.pb-kind.routine{background:var(--pb-accent-soft);color:var(--pb-accent-ink)}
 .pb-progress{height:6px;border-radius:3px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .pb-progress.thin{height:4px}
 .pb-progress span{display:block;height:100%;border-radius:3px;background:var(--pb-accent);transition:width .2s ease}
