@@ -1,4 +1,4 @@
-﻿# Planner (Planbook) architecture contract — v2
+# Planner (Planbook) architecture contract — v2
 
 Read this before editing anything under `src/`. It is the single source of truth for
 the data model, HTTP API, client module layout, CSS classes and i18n keys.
@@ -107,6 +107,16 @@ migrated on load (see `store.js#migrate`).
   updatedAt,
 }
 ```
+
+### Rest days
+
+- A day is a rest day when state.restDays[date] exists. expandDay then skips the
+  recurring-rules loop entirely: no occurrence items, no overdue from them, no effect on
+  completion rates. One-off tasks and other days are untouched.
+- POST /day/rest { date, rest } marks or clears it (idempotent); expandRange attaches
+  est: true to the day so every view (today, calendar cells, day panel, reports) can show it.
+- Review drafts list the period's rest days in 概况 and in dataSources.restDays, so a lower
+  completion rate is not misread.
 
 ### Day ordering
 

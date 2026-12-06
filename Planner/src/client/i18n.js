@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Client locale dictionaries for Planbook.
  *
  * Base keys live here; each page contributes its own namespace through
@@ -143,6 +143,14 @@ const BASE_ZH = {
   'task.instance': '当日实例',
   'task.noTasks': '这一天还没有任务',
   'task.kindRoutine': '常规',
+  'rest.mark': '设为休息日',
+  'rest.unmark': '取消休息日',
+  'rest.markHint': '当天不显示常规计划；临时任务与此前未完成仍会显示。',
+  'rest.unmarkHint': '恢复当天的常规计划。',
+  'rest.badge': '休',
+  'rest.notice': '休息日：当天不安排常规计划（临时任务与此前未完成仍照常显示）。',
+  'rest.marked': '已设为休息日',
+  'rest.unmarked': '已取消休息日',
   'task.kindTask': '临时',
   'task.addTask': '添加临时任务',
   'task.quickAdd': '快速添加任务，回车保存',
@@ -535,6 +543,14 @@ const BASE_EN = {
   'task.instance': 'Occurrence',
   'task.noTasks': 'No tasks on this day yet',
   'task.kindRoutine': 'Routine',
+  'rest.mark': 'Rest day',
+  'rest.unmark': 'Clear rest day',
+  'rest.markHint': 'Hide the recurring plans for this day; one-off tasks and earlier unfinished work stay.',
+  'rest.unmarkHint': 'Bring this day’s recurring plans back.',
+  'rest.badge': 'Rest',
+  'rest.notice': 'Rest day: recurring plans are hidden; one-off tasks and earlier unfinished work still show.',
+  'rest.marked': 'Marked as a rest day',
+  'rest.unmarked': 'Rest day cleared',
   'task.kindTask': 'One-off',
   'task.addTask': 'Add task',
   'task.quickAdd': 'Quick-add a task, press Enter to save',

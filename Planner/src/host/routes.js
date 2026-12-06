@@ -217,6 +217,14 @@ export function registerRoutes(ctx, { store, writer }) {
     return withState();
   });
 
+  // ------------------------------------------------------------- rest days
+  route('/day/rest', ['POST'], async (request) => {
+    const body = await readJson(request);
+    const date = requireISODate(body.date, 'date');
+    const restDay = store.setRestDay(date, body.rest !== false, body.note);
+    return withState({ date, rest: Boolean(restDay), restDay });
+  });
+
   // ---------------------------------------------------------------- topics
   route('/topic', ['POST'], async (request) => {
     const body = await readJson(request);

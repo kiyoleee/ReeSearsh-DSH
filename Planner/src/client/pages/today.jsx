@@ -80,6 +80,11 @@ export function TodayPage({ state, settings, today, focus, t, locale, actions, r
     return day?.items ?? [];
   }, [view, selected]);
 
+  const rest = useMemo(
+    () => Boolean(view?.range?.days?.find((entry) => entry.date === selected)?.rest),
+    [view, selected],
+  );
+
   const stats = useMemo(() => dayStats(items), [items]);
   const routines = items.filter((item) => item.kind === 'routine');
   const oneoffs = items.filter((item) => item.kind === 'task');
@@ -161,6 +166,16 @@ export function TodayPage({ state, settings, today, focus, t, locale, actions, r
           h(IconChevronRight, { size: 16 }),
         ),
         !isToday ? h(Btn, { variant: 'soft', size: 'sm', onClick: () => goDay(today) }, t('common.today')) : null,
+        h(
+          Btn,
+          {
+            variant: rest ? 'soft' : 'ghost',
+            size: 'sm',
+            title: rest ? t('rest.unmarkHint') : t('rest.markHint'),
+            onClick: () => actions.toggleRestDay(selected, !rest),
+          },
+          rest ? t('rest.unmark') : t('rest.mark'),
+        ),
         h(Btn, { variant: 'primary', onClick: () => actions.openTask(null, selected) }, h(IconPlus, { size: 15 }), t('task.addTask')),
       ),
     },
@@ -210,6 +225,14 @@ export function TodayPage({ state, settings, today, focus, t, locale, actions, r
                     }),
                     h(Btn, { variant: 'soft', onClick: quickAdd, disabled: quickBusy || !quickTitle.trim() }, h(IconPlus, { size: 14 })),
                   ),
+                  rest
+                    ? h(
+                        'div',
+                        { className: 'pb-rest-banner' },
+                        h('span', { className: 'pb-rest-badge' }, t('rest.badge')),
+                        h('span', null, t('rest.notice')),
+                      )
+                    : null,
                   items.length === 0
                     ? h(Empty, {
                         text: t('task.noTasks'),

@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-planner",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Planbook: a calendar-first personal research and task workbench for DSH — today view, month/week/day calendar, recurring plans, one-off tasks, per-occurrence status and notes, research topics with Markdown progress in folders you choose, hand-written daily logs, and weekly/monthly reviews built from recorded facts.",

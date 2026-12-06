@@ -1,4 +1,4 @@
-﻿/** Weekly/monthly review page: deterministic facts, editable draft and saved history. */
+/** Weekly/monthly review page: deterministic facts, editable draft and saved history. */
 import { createElement as h, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { MarkdownEditor } from '../components/markdown.jsx';

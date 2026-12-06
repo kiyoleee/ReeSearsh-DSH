@@ -393,8 +393,22 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
     [apply, notify, t],
   );
 
-  const savePlan = useCallback(
-    async (payload) => {
+  const toggleRestDay = useCallback(
+    async (date, rest) => {
+      try {
+        const result = await api.setRestDay({ date, rest });
+        apply(result);
+        notify(rest ? t('rest.marked') : t('rest.unmarked'));
+        return result;
+      } catch (failure) {
+        notify(failure instanceof Error ? failure.message : String(failure), 'error');
+        throw failure;
+      }
+    },
+    [apply, notify, t],
+  );
+
+  const savePlan = useCallback(    async (payload) => {
       try {
         const result = await api.savePlan(payload);
         apply(result);
@@ -451,6 +465,7 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
       deleteDaily,
       savePlan,
       deletePlan,
+      toggleRestDay,
       setSettings,
       exportMarkdown,
       downloadJson,
@@ -461,6 +476,7 @@ export function PlanbookPage({ t, getLocale, closePanel }) {
     }),
     [
       apply, backup, chooseFolder, confirm, confirmDeleteItem, deferItem, deleteDaily, deletePlan,
+      toggleRestDay,
       deleteRoutine, deleteTopic, downloadJson, editItem, exportMarkdown, load, navigate, notify, openModal,
       openRoutine, openTask, restore, revision, saveDaily, saveItemNote, savePlan, saveRoutine, saveTask,
       saveTopic, setItemStatus, setSettings, setTopicFocus, toggleRoutine, closePanel,

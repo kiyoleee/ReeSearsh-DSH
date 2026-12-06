@@ -1,4 +1,4 @@
-﻿/** Period-plan page dictionary. */
+/** Period-plan page dictionary. */
 export const zh = {
   'plans.title': '周期计划',
   'plans.week': '周计划',

@@ -1,4 +1,4 @@
-﻿/** Reports (weekly/monthly review) page dictionary. Base `report.*` keys live in i18n.js. */
+/** Reports (weekly/monthly review) page dictionary. Base `report.*` keys live in i18n.js. */
 export const zh = {
   'reports.weekTitle': '{year} 年第 {week} 周',
   'reports.stats.doing': '进行中',

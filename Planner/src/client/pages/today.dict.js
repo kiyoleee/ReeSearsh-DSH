@@ -1,4 +1,4 @@
-﻿/** Today page dictionary. */
+/** Today page dictionary. */
 export const zh = {
   'today.greetingMorning': '早上好',
   'today.greetingAfternoon': '下午好',

@@ -38,12 +38,13 @@ import {
   routineSnapshot,
 } from './recurrence.js';
 
-const STATE_VERSION = 3;
+const STATE_VERSION = 4;
 const MAX_TASKS = 8000;
 const MAX_ROUTINES = 500;
 const MAX_TOPICS = 300;
 const MAX_REPORTS = 400;
 const MAX_PLANS = 600;
+const MAX_REST_DAYS = 1500;
 const MAX_OBJECTIVES = 30;
 const MAX_INSTANCES = 40_000;
 const MAX_NOTE = 8000;
@@ -64,6 +65,7 @@ function emptyState() {
     instances: {},
     daily: {},
     plans: [],
+    restDays: {},
     reports: [],
     settings: {
       weekStartsOn: 1,
@@ -357,6 +359,19 @@ export class PlannerStore {
     }
     state.plans = [...byPeriod.values()];
 
+    // Rest days: a date map; the day suppresses its recurring occurrences.
+    state.restDays = {};
+    for (const [key, value] of Object.entries(objectOf(source.restDays)).slice(0, MAX_REST_DAYS)) {
+      const iso = isoOr(key, '');
+      if (!iso) continue;
+      state.restDays[iso] = {
+        date: iso,
+        note: cleanString(value?.note, MAX_NOTE) ?? '',
+        createdAt: value?.createdAt ?? nowIso(),
+        updatedAt: value?.updatedAt ?? nowIso(),
+      };
+    }
+
     const settings = objectOf(source.settings);
     state.settings = {
       weekStartsOn: clamp(Number(settings.weekStartsOn ?? 1), 1, 7),
@@ -424,6 +439,7 @@ export class PlannerStore {
       instances: Object.keys(this.state.instances).length,
       daily: Object.keys(this.state.daily).length,
       plans: this.state.plans.length,
+      restDays: Object.keys(this.state.restDays ?? {}).length,
       reports: this.state.reports.length,
     };
   }
@@ -935,6 +951,41 @@ export class PlannerStore {
     this.save();
   }
 
+  // --------------------------------------------------------------- rest days
+
+  isRestDay(date) {
+    const iso = requireISODate(date, 'date');
+    return Boolean(this.state.restDays?.[iso]);
+  }
+
+  /** Mark or clear a rest day; idempotent so a toggle can call it freely. */
+  setRestDay(date, rest = true, note = '') {
+    const iso = requireISODate(date, 'date');
+    if (!rest) {
+      if (!this.state.restDays[iso]) return null;
+      delete this.state.restDays[iso];
+      this.save();
+      return null;
+    }
+    const previous = this.state.restDays[iso];
+    if (!previous && Object.keys(this.state.restDays).length >= MAX_REST_DAYS) {
+      throw new HttpError('休息日数量已达上限', 400, 'REST_DAY_LIMIT');
+    }
+    this.state.restDays[iso] = {
+      date: iso,
+      note: cleanString(note, MAX_NOTE) ?? previous?.note ?? '',
+      createdAt: previous?.createdAt ?? nowIso(),
+      updatedAt: nowIso(),
+    };
+    this.save();
+    return this.state.restDays[iso];
+  }
+
+  restDaysIn(from, to) {
+    return Object.keys(this.state.restDays ?? {})
+      .filter((date) => date >= from && date <= to)
+      .sort();
+  }
   // --------------------------------------------------------------- reports
 
   saveReport(input = {}) {

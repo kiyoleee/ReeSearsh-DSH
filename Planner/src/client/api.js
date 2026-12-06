@@ -59,6 +59,7 @@ export const api = {
   instance: (body) => post('/instance', body),
 
   saveDaily: (body) => post('/daily', body),
+  setRestDay: (body) => post('/day/rest', body),
   deleteDaily: (date) => post('/daily/delete', { date }),
 
   addTopic: (body) => post('/topic', body),

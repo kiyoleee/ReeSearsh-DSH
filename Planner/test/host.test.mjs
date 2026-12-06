@@ -133,16 +133,16 @@ test('the store persists every entity and reloads them', () => {
   store.saveReport({ kind: 'week', start: '2026-01-05', end: '2026-01-11', text: '# 周报\n事实', source: 'draft' });
 
   const reopened = new PlannerStore({ stateDir: dir });
-  assert.equal(reopened.state.version, 3);
+  assert.equal(reopened.state.version, 4);
   assert.equal(reopened.state.topics.length, 1);
   assert.equal(reopened.state.tasks[0].id, task.id);
   assert.equal(reopened.state.instances[occurrenceKey(routine.id, '2026-01-05')].status, 'done');
   assert.equal(reopened.state.instances[occurrenceKey(routine.id, '2026-01-05')].note, '读完 3 篇');
   assert.equal(reopened.state.daily['2026-01-05'].done, '完成实验设计');
   assert.equal(reopened.state.reports.length, 1);
-  assert.deepEqual(reopened.counts(), { topics: 1, routines: 1, tasks: 1, instances: 1, daily: 1, plans: 0, reports: 1 });
+  assert.deepEqual(reopened.counts(), { topics: 1, routines: 1, tasks: 1, instances: 1, daily: 1, plans: 0, restDays: 0, reports: 1 });
   // The document on disk is valid JSON.
-  assert.equal(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')).version, 3);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')).version, 4);
 });
 
 test('status and note are independent, per-date records stay independent', () => {
@@ -338,7 +338,7 @@ test('a version-1 document migrates without inventing completions', () => {
     'utf8',
   );
   const store = new PlannerStore({ stateFile: file });
-  assert.equal(store.state.version, 3);
+  assert.equal(store.state.version, 4);
   assert.equal(store.state.topics[0].status, 'paused');
   assert.equal(store.state.tasks[0].status, 'done');
   assert.equal(store.state.instances['routine_old@2026-01-02'].status, 'canceled');
@@ -346,7 +346,7 @@ test('a version-1 document migrates without inventing completions', () => {
   assert.equal(store.state.daily['2026-01-02'].done, '');
   assert.equal(store.state.settings.weekStartsOn, 2);
   assert.ok(readdirSync(dir).some((name) => name.startsWith('state.json.migrated-from-v1-')));
-  assert.equal(JSON.parse(readFileSync(file, 'utf8')).version, 3);
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).version, 4);
 });
 
 // ------------------------------------------------------------ period plans
@@ -438,7 +438,7 @@ test('a version-2 document without plans migrates cleanly', () => {
     'utf8',
   );
   const store = new PlannerStore({ stateFile: file });
-  assert.equal(store.state.version, 3);
+  assert.equal(store.state.version, 4);
   assert.deepEqual(store.state.plans, []);
   assert.equal(store.state.topics.length, 1);
   assert.ok(readdirSync(dir).some((name) => name.startsWith('state.json.migrated-from-v2-')));
@@ -501,6 +501,35 @@ test('editing one occurrence only touches the fields it sends', () => {
   assert.equal(occurrence.title, '读文献（重读）');
   assert.equal(occurrence.note, '读到第三章');
   assert.equal(occurrence.description, '第三章的对照实验');
+});
+
+test('a rest day suppresses recurring occurrences but keeps one-off tasks', () => {
+  const store = freshStore();
+  seed(store);
+  store.setRestDay('2026-01-05', true);
+  assert.equal(store.isRestDay('2026-01-05'), true);
+
+  const day = expandRange(store.state, '2026-01-05', '2026-01-05', { today: '2026-01-05' })[0];
+  assert.equal(day.rest, true);
+  assert.deepEqual(day.items.map((item) => item.kind), ['task'], 'no routine occurrence on a rest day');
+  assert.ok(day.items.some((item) => item.title === '写实验脚本'));
+
+  // Neighbouring days keep producing their occurrences.
+  const next = expandRange(store.state, '2026-01-06', '2026-01-06', { today: '2026-01-06' })[0];
+  assert.equal(next.rest, false);
+  assert.ok(next.items.some((item) => item.kind === 'routine'));
+
+  // Clearing the rest day restores the occurrence.
+  store.setRestDay('2026-01-05', false);
+  const restored = expandRange(store.state, '2026-01-05', '2026-01-05', { today: '2026-01-05' })[0];
+  assert.ok(restored.items.some((item) => item.kind === 'routine'));
+  assert.equal(store.counts().restDays, 0);
+
+  // The review names the rest days so a low completion rate is not misread.
+  store.setRestDay('2026-01-06', true);
+  const data = collectPeriod(store.state, periodFor('week', '2026-01-05', 1), '2026-01-12');
+  assert.deepEqual(data.restDays, ['2026-01-06']);
+  assert.match(data.draft, /休息日：2026-01-06/);
 });
 
 test('a day is ordered P1 → P2 → P3, then by time, unprioritised last', () => {
@@ -647,7 +676,7 @@ test('HTTP routes expose the plan and validate input', async () => {
 
   const boot = await callRoute(ctx, '/bootstrap');
   assert.equal(boot.status, 200);
-  assert.equal(boot.payload.state.version, 3);
+  assert.equal(boot.payload.state.version, 4);
   assert.deepEqual(boot.payload.focus, []);
 
   const created = await callRoute(ctx, '/task', {

@@ -1,4 +1,4 @@
-﻿/** Planbook stylesheet: host theme tokens for surfaces, a violet accent for emphasis. */
+/** Planbook stylesheet: host theme tokens for surfaces, a violet accent for emphasis. */
 import * as calendarCss from './pages/calendar.css.js';
 import * as dailyCss from './pages/daily.css.js';
 import * as plansCss from './pages/plans.css.js';
@@ -144,6 +144,10 @@ const BASE = `
 .pb-prio.p3{background:var(--pb-accent-soft);color:var(--pb-accent-ink)}
 .pb-kind{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;background:var(--dsw-alias-bg-layer-2);color:var(--pb-text3);white-space:nowrap}
 .pb-kind.routine{background:var(--pb-accent-soft);color:var(--pb-accent-ink)}
+.pb-rest-badge{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:650;background:var(--pb-amber-soft);color:var(--pb-amber);white-space:nowrap}
+.pb-rest-banner{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:var(--pb-amber-soft);color:var(--pb-text2);font-size:11.5px;margin-bottom:8px}
+.pb-cal-rest{margin-left:4px;font-size:9px;line-height:1;padding:2px 3px;border-radius:4px;background:var(--pb-amber-soft);color:var(--pb-amber);font-weight:650}
+.pb-cal-day.rest .pb-cal-daynum{color:var(--pb-amber)}
 .pb-progress{height:6px;border-radius:3px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .pb-progress.thin{height:4px}
 .pb-progress span{display:block;height:100%;border-radius:3px;background:var(--pb-accent);transition:width .2s ease}

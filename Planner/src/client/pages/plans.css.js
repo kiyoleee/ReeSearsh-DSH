@@ -1,4 +1,4 @@
-﻿/** Period-plan page styles. */
+/** Period-plan page styles. */
 export const css = `
 .pb-objective-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .pb-objective{display:grid;grid-template-columns:20px minmax(0,1fr) 28px;gap:8px;align-items:center;padding:4px 6px;border-radius:10px}

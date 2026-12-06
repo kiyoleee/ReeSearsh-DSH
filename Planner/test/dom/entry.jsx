@@ -355,6 +355,63 @@ check('quick add creates a real one-off task for the selected date', () => {
   assert.match(text(), /写周报草稿/);
 });
 
+// ---------------------------------------------------------------- rest days
+
+let restError = null;
+let restFacts = null;
+try {
+  const mark = findButton('设为休息日');
+  assert.ok(mark, 'mark rest day button');
+  await clickNode(mark);
+  for (let index = 0; index < 25 && !store.state.restDays?.['2026-12-02']; index += 1) await settle();
+  const groupTitles = [...container.querySelectorAll('.pb-tasklist .pb-section-title')].map((node) =>
+    node.textContent.replace(/\s+/g, ' '),
+  );
+  restFacts = {
+    stored: Boolean(store.state.restDays?.['2026-12-02']),
+    groups: groupTitles,
+    banner: /休息日：当天不安排常规计划/.test(text()),
+    showsOneoff: /写周报草稿/.test(text()),
+    showsOverdue: [...container.querySelectorAll('.pb-overdue-row')].some((row) =>
+      row.textContent.includes('读文献'),
+    ),
+  };
+} catch (error) {
+  restError = error;
+}
+
+check('a rest day hides recurring plans but keeps one-off tasks and earlier work', () => {
+  if (restError) throw restError;
+  assert.equal(restFacts.stored, true);
+  assert.ok(!restFacts.groups.some((title) => title.includes('常规计划实例')), 'routine section hidden');
+  assert.equal(restFacts.banner, true, 'rest banner shown');
+  assert.equal(restFacts.showsOneoff, true, 'one-off task still listed');
+  assert.equal(restFacts.showsOverdue, true, 'earlier unfinished work still listed');
+});
+
+let clearRestError = null;
+let clearRestFacts = null;
+try {
+  const unmark = findButton('取消休息日');
+  assert.ok(unmark, 'clear rest day button');
+  await clickNode(unmark);
+  for (let index = 0; index < 25 && store.state.restDays?.['2026-12-02']; index += 1) await settle();
+  clearRestFacts = {
+    stored: Boolean(store.state.restDays?.['2026-12-02']),
+    routineSection: [...container.querySelectorAll('.pb-section-title')].some((node) =>
+      node.textContent.includes('常规计划实例'),
+    ),
+  };
+} catch (error) {
+  clearRestError = error;
+}
+
+check('clearing the rest day brings the recurring plans back', () => {
+  if (clearRestError) throw clearRestError;
+  assert.equal(clearRestFacts.stored, false);
+  assert.equal(clearRestFacts.routineSection, true);
+});
+
 await (async () => {
   const button = findButton('添加临时任务');
   if (button) {

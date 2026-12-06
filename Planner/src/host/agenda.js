@@ -22,6 +22,10 @@ function isOverdue(status, date, today) {
   return Boolean(today) && date < today && (status === 'todo' || status === 'doing');
 }
 
+function isRestDay(state, iso) {
+  return Boolean(state.restDays?.[iso]);
+}
+
 function effectiveTitle(routine, record) {
   return record?.title ?? routine?.title ?? '';
 }
@@ -73,7 +77,8 @@ export function expandDay(state, iso, topics = topicMap(state), today = null, ta
     );
   }
 
-  for (const routine of state.routines ?? []) {
+  // A rest day suppresses every recurring occurrence; one-off tasks stay.
+  for (const routine of isRestDay(state, iso) ? [] : state.routines ?? []) {
     const key = occurrenceKey(routine.id, iso);
     const record = state.instances?.[key];
     // A deleted rule keeps its history readable but produces nothing new.
@@ -140,6 +145,7 @@ export function expandRange(state, from, to, { limitDays = 92, today = null } = 
     date,
     weekday: weekdayOf(date),
     items: expandDay(state, date, topics, today, taskIndex),
+    rest: isRestDay(state, date),
     daily: state.daily?.[date] ?? null,
   }));
 }

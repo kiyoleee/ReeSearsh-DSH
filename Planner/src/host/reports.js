@@ -88,7 +88,7 @@ export function missingDates(days) {
  * Deterministic Markdown draft. This is both the review fallback and the only
  * evidence handed to an optional model pass: every line comes from stored data.
  */
-export function draftMarkdown({ period, days, stats, state, today, nextDays, plan = null }) {
+export function draftMarkdown({ period, days, stats, state, today, nextDays, plan = null, restDays = [] }) {
   const lines = [];
   const kindLabel = period.kind === 'week' ? '周报' : '月报';
   const scopeLabel = period.kind === 'week' ? '本周' : '本月';
@@ -128,6 +128,9 @@ export function draftMarkdown({ period, days, stats, state, today, nextDays, pla
     }
   } else {
     lines.push(`- ${scopeLabel}没有创建计划（计划目标与目标清单均为空）。`);
+  }
+  if (restDays.length > 0) {
+    lines.push(`- 休息日：${restDays.join('、')}（当天不安排常规计划，因此不参与完成率统计）。`);
   }
   lines.push('');
 
@@ -259,13 +262,15 @@ export function collectPeriod(state, period, today = null) {
   const nextDays = expandRange(state, nextStart, nextEnd, { today, limitDays: 40 });
   const plan =
     (state.plans ?? []).find((entry) => entry.kind === period.kind && entry.start === period.start) ?? null;
-  const draft = draftMarkdown({ period, days, stats, state, today, nextDays, plan });
+  const restDays = days.filter((day) => day.rest).map((day) => day.date);
+  const draft = draftMarkdown({ period, days, stats, state, today, nextDays, plan, restDays });
   return {
     period,
     days,
     stats,
     nextDays,
     plan,
+    restDays,
     draft,
     missing: missingDates(days),
     dataSources: {
@@ -274,6 +279,7 @@ export function collectPeriod(state, period, today = null) {
       notes: stats.withNotes,
       daily: stats.dailyCount,
       plan: plan ? plan.id : null,
+      restDays,
       missingDates: missingDates(days),
     },
   };

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Calendar page: the month/week/day planning surface.
  * Renders the real calendar, a selected-day panel with quick add, per-day
  * TaskItems and the daily-log entry, plus a local routine manager.
@@ -157,10 +157,15 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
         if (statuses.size > 0 && !statuses.has(item.status)) return false;
         return true;
       });
-      map.set(day.date, { date: day.date, weekday: day.weekday, daily: day.daily, items });
+      map.set(day.date, { date: day.date, weekday: day.weekday, daily: day.daily, rest: day.rest, items });
     }
     return map;
   }, [payload, topicFilter, statuses]);
+
+  const restDates = useMemo(
+    () => new Set((payload?.days ?? []).filter((day) => day.rest).map((day) => day.date)),
+    [payload],
+  );
 
   const rawByDate = useMemo(() => {
     const map = new Map();
@@ -183,6 +188,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
   const selectedItems = filteredByDate.get(selected)?.items ?? [];
   const selectedStats = itemStats(selectedItems);
   const selectedDaily = rawByDate.get(selected)?.daily ?? null;
+  const selectedRest = Boolean(rawByDate.get(selected)?.rest);
 
   const dayItems = filteredByDate.get(anchor)?.items ?? [];
   const dayStats = itemStats(dayItems);
@@ -285,6 +291,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
     if (date.slice(0, 7) !== anchor.slice(0, 7)) classes.push('other');
     if (date === todayDate) classes.push('today');
     if (date === selected) classes.push('selected');
+    if (restDates.has(date)) classes.push('rest');
     if (weekdayOf(date) >= 6) classes.push('weekend');
     return h(
       'div',
@@ -304,6 +311,7 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
         },
       },
       h('span', { className: 'pb-cal-daynum' }, Number(date.slice(8, 10))),
+      restDates.has(date) ? h('span', { className: 'pb-cal-rest' }, t('rest.badge')) : null,
       visible.map((item) =>
         h(
           'span',
@@ -490,16 +498,37 @@ export function CalendarPage({ state, settings, today, locale, t, actions, revis
         h('div', { className: 'pb-hint' }, t('calendar.dayPanelHint')),
       ),
       h(
-        IconBtn,
-        {
-          label: t('task.addTask'),
-          variant: 'soft',
-          size: 'sm',
-          onClick: () => actions.openTask(null, selected),
-        },
-        h(IconPlus, { size: 14 }),
+        'div',
+        { className: 'pb-row' },
+        h(
+          Btn,
+          {
+            variant: selectedRest ? 'soft' : 'ghost',
+            size: 'sm',
+            onClick: () => actions.toggleRestDay(selected, !selectedRest),
+          },
+          selectedRest ? t('rest.unmark') : t('rest.mark'),
+        ),
+        h(
+          IconBtn,
+          {
+            label: t('task.addTask'),
+            variant: 'soft',
+            size: 'sm',
+            onClick: () => actions.openTask(null, selected),
+          },
+          h(IconPlus, { size: 14 }),
+        ),
       ),
     ),
+    selectedRest
+      ? h(
+          'div',
+          { className: 'pb-rest-banner' },
+          h('span', { className: 'pb-rest-badge' }, t('rest.badge')),
+          h('span', null, t('rest.notice')),
+        )
+      : null,
     h(
       'div',
       { className: 'pb-side-body' },
