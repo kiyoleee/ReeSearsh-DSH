@@ -444,6 +444,35 @@ test('a version-2 document without plans migrates cleanly', () => {
   assert.ok(readdirSync(dir).some((name) => name.startsWith('state.json.migrated-from-v2-')));
 });
 
+test('a version-3 document (plans, no rest days) migrates to v4 keeping its data', () => {
+  const dir = tempRoot();
+  const file = join(dir, 'state.json');
+  writeFileSync(
+    file,
+    JSON.stringify({
+      version: 3,
+      topics: [{ id: 'topic_three', name: '已有课题', status: 'active' }],
+      routines: [],
+      tasks: [{ id: 'task_three', title: '旧任务', date: '2026-03-02', status: 'todo' }],
+      instances: { 'routine_x@2026-03-02': { id: 'inst_x', note: '旧备注' } },
+      daily: { '2026-03-02': { done: '旧日报' } },
+      plans: [{ id: 'plan_three', kind: 'week', start: '2026-03-02', end: '2026-03-08', goal: '旧目标', objectives: [] }],
+      reports: [],
+      settings: { weekStartsOn: 1 },
+    }),
+    'utf8',
+  );
+  const store = new PlannerStore({ stateFile: file });
+  assert.equal(store.state.version, 4);
+  assert.deepEqual(store.state.restDays, {});
+  assert.equal(store.state.tasks[0].title, '旧任务');
+  assert.equal(store.state.instances['routine_x@2026-03-02'].note, '旧备注');
+  assert.equal(store.state.daily['2026-03-02'].done, '旧日报');
+  assert.equal(store.state.plans[0].goal, '旧目标');
+  assert.ok(readdirSync(dir).some((name) => name.startsWith('state.json.migrated-from-v3-')));
+  assert.equal(store.isRestDay('2026-03-02'), false);
+});
+
 // ------------------------------------------------------------ stats/agenda
 
 test('agenda merges tasks and rules with status, overdue and topic data', () => {

@@ -1,4 +1,4 @@
-# 计划本 · Planbook
+﻿# 计划本 · Planbook
 
 以日历为核心的个人研究与任务工作台，作为 DSH（DeepSeek Harness）Web UI 的常驻插件运行。
 它把「日程安排」「重复计划」「任务执行记录」「研究课题与 Markdown 进度」「手动日报」
@@ -161,7 +161,7 @@
 ```bash
 npm install                 # esbuild / react / react-dom / jsdom
 node tools/build.mjs        # 打包 src/client/entry.jsx → client.js
-node test/host.test.mjs     # 宿主 33 项：重复规则、存储、周期计划、日报、汇总、Markdown、备份、路由、挂载、性能
+node test/host.test.mjs     # 宿主 34 项：重复规则、存储、周期计划、日报、汇总、Markdown、备份、路由、挂载、性能
 node tools/dom-test.mjs     # jsdom 43 项：真实宿主路由 + 真实 UI 交互 + 构建产物加载 + 首次使用 + 模型失败回退
 node tools/check-client.mjs # i18n 覆盖、词典对称、主题变量、硬编码文案
 node tools/verify-package.mjs
@@ -184,7 +184,7 @@ $env:ELECTRON_RUN_AS_NODE = 1
 
 | 层 | 覆盖 |
 | --- | --- |
-| 宿主（33） | 跨月跨年日期、月末 31 日收敛、每周/间隔规则、三种修改作用域与历史冻结、软删除与彻底删除、延期、状态与备注独立、日报手动语义、v1/v2→v3 迁移、周期计划 upsert 与评审引用、空周期缺失记录、Markdown 路径穿越/绝对路径/冲突 409、同路径 GET+POST、全部路由返回非 5xx、备份恢复校验、存储迁移、设置校验、插件挂载与健康路由、3000 任务/60 计划的性能基线 |
+| 宿主（34） | 跨月跨年日期、月末 31 日收敛、每周/间隔规则、三种修改作用域与历史冻结、软删除与彻底删除、延期、状态与备注独立、日报手动语义、v1/v2→v3 迁移、周期计划 upsert 与评审引用、空周期缺失记录、Markdown 路径穿越/绝对路径/冲突 409、同路径 GET+POST、全部路由返回非 5xx、备份恢复校验、存储迁移、设置校验、插件挂载与健康路由、3000 任务/60 计划的性能基线 |
 | DOM（43） | 外壳与导航、今日视图与逾期列表、勾选改状态、快速添加落库、任务弹窗、月/周/日三种日历视图、任务表格与范围筛选+搜索、课题列表与文件夹 Markdown 加载、行内备注保存、Markdown 写盘与外部冲突、追加课题进度、手写日报创建与按日期切换、周报与月报汇总+保存快照、设置项回写、构建产物 client.js 经模块加载器注册 locale/样式/slot 并渲染面板与图标、全新安装的空状态与首个任务 |
 
 - 架构与接口契约：`docs/architecture.md`（改代码前先读）。
